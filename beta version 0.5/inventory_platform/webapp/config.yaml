@@ -1,0 +1,31 @@
+# inventory_platform/webapp/config.yaml
+
+app:
+  host: 127.0.0.1
+  port: 5000
+  debug: true
+
+data:
+  scan_exts: [".csv", ".xlsx", ".xls"]
+
+  # IMPORTANT: include sources_mapping so loader can see your standard mapping table
+  activity_input_dirs:
+    - C:\Users\24190\PycharmProjects\demo_platform_2018\data\GFED\inputs
+    - C:\Users\24190\PycharmProjects\demo_platform_2018\data\iea\inputs
+    - C:\Users\24190\PycharmProjects\demo_platform_2018\data\other database source files
+    - C:\Users\24190\PycharmProjects\demo_platform_2018\data\usgs\inputs
+    - C:\Users\24190\PycharmProjects\demo_platform_2018\data\WSA\inputs
+    - C:\Users\24190\PycharmProjects\demo_platform_2018\sources_mapping
+
+  # New: standard activity mapping table (your sheet with C1_new/C2_rya/unit/source)
+  activity_standard_map_path: C:\Users\24190\PycharmProjects\demo_platform_2018\sources_mapping\activity_data_mapping.xlsx
+
+  # For C1-C2 mapping, use the same table (strict 1-1) unless you have a dedicated file
+  c1c2_map_path: C:\Users\24190\PycharmProjects\demo_platform_2018\sources_mapping\activity_data_mapping.xlsx
+
+  # New: EF mapping file you renamed
+  ef_mapping_path: C:\Users\24190\PycharmProjects\demo_platform_2018\sources_mapping\EF_mapping.xlsx
+
+ui:
+  preview_rows: 5
+  max_activity_columns: 250

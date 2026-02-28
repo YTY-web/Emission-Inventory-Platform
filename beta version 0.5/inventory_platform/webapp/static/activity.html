@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Activity Editor · Emission Horizon</title>
+  <style>
+    *{ margin:0; padding:0; box-sizing:border-box; font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif; }
+    body{ background:#f4f7fc; min-height:100vh; padding:20px; color:#1e293b; }
+    .topbar{ background:#fff; border-radius:20px; padding:14px 20px; box-shadow:0 8px 20px -6px rgba(0,20,40,.12); display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px;}
+    .title{ font-weight:900; color:#0c2c44; font-size:1.2rem; }
+    .btn{ background:#fff; border:1px solid #cdddec; padding:8px 14px; border-radius:999px; font-weight:700; font-size:.9rem; color:#254f6e; cursor:pointer; user-select:none; }
+    .btn.primary{ background:#1b4a7a; border-color:#1b4a7a; color:#fff; }
+    .btn:hover{ background:#f0f5fe; border-color:#7da1c4; }
+    .badge{ background:#d5e6f2; padding:6px 12px; border-radius:999px; font-size:.85rem; font-weight:800; color:#103450; display:flex; align-items:center; gap:8px; }
+    .badge::before{ content:''; width:10px; height:10px; background:#2ecc71; border-radius:50%; box-shadow:0 0 0 2px #bef5d5; }
+
+    .layout{ display:grid; grid-template-columns: 1.35fr 1.15fr; gap:14px; height: calc(100vh - 92px); align-items:stretch; }
+    .panel{ background:#fff; border-radius:22px; padding:14px; box-shadow:0 20px 35px -10px rgba(20,50,70,.15); border:1px solid rgba(255,255,255,.5); height:100%; overflow:hidden; display:flex; flex-direction:column; }
+    .panel h2{ font-size:1.05rem; font-weight:900; color:#0c2c44; border-bottom:2px solid #e5eef9; padding-bottom:8px; margin-bottom:10px; }
+    .scroll{ overflow:auto; padding-right:4px; flex:1 1 auto; }
+    .tiny{ font-size:.86rem; color:#5f83a2; line-height:1.45; }
+
+    .grid2{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+    label{ font-size:.78rem; font-weight:900; color:#3d6182; text-transform:uppercase; letter-spacing:.3px; display:block; margin-bottom:6px;}
+    select, input{ width:100%; border:1px solid #bdd6ec; border-radius:16px; padding:10px 12px; font-size:.92rem; outline:none; background:#fff; }
+    .box{ background:#f8fcff; border:1px solid #cfe2f2; border-radius:18px; padding:12px; margin-bottom:12px; }
+
+    table{ width:100%; border-collapse:collapse; background:#fff; border-radius:16px; overflow:hidden; box-shadow:0 4px 12px #d4e2f0; }
+    th{ background:#e4f0fa; padding:10px 8px; font-weight:900; color:#153e5c; position:sticky; top:0; z-index:1; text-align:left; }
+    td{ padding:8px 8px; border-bottom:1px solid #d3e5f5; vertical-align:top; }
+    .mini{ padding:6px 10px; border-radius:999px; border:1px solid #cdddec; background:#fff; cursor:pointer; font-weight:800; font-size:.82rem; }
+    .mini:hover{ background:#f0f5fe; border-color:#7da1c4; }
+
+    .pill{ display:flex; gap:8px; flex-wrap:wrap; }
+    .pill button{ border:none; background:#fff; border:1px solid #b9d7f2; padding:8px 14px; border-radius:999px; cursor:pointer; font-weight:900; color:#1c4d73; }
+    .pill button.active{ background:#1b4a7a; border-color:#1b4a7a; color:#fff; }
+
+    .ef-list{ max-height: 44vh; overflow:auto; border:1px solid #cfe2f2; border-radius:16px; background:#fff; }
+    .ef-item{ padding:10px 10px; border-bottom:1px solid #eef5fb; cursor:pointer; }
+    .ef-item:hover{ background:#eef6ff; }
+    .ef-item.selected{ background:#e7f6ef; outline:1px solid #b7ebcc; }
+    .ef-line1{ font-weight:900; color:#113a57; }
+    .ef-line2{ font-size:.84rem; color:#5f83a2; margin-top:2px; }
+
+    .selected-box{ background:#ecfdf3; border:1px solid #a7f0c3; border-radius:18px; padding:12px; margin-top:10px; }
+    .selected-title{ font-weight:950; color:#0f3d25; margin-bottom:6px; }
+    .selected-row{ font-weight:900; color:#0f3d25; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <div class="title">Activity Editor</div>
+      <div class="tiny">This page provides a large input area for C1/C2, units and references. EF is still selected from our database.</div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span class="badge" id="badge">Connected</span>
+      <button class="btn" id="btnBack">Back to main</button>
+      <button class="btn primary" id="btnSave">Save</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- Left: Activity input large -->
+    <div class="panel">
+      <h2> Activity Inputs (Large Form)</h2>
+      <div class="scroll">
+        <div class="box">
+          <div class="grid2">
+            <div>
+              <label>Sector</label>
+              <select id="sectorSelect"></select>
+            </div>
+            <div>
+              <label>Fuel</label>
+              <select id="fuelSelect"></select>
+            </div>
+            <div>
+              <label>Fuel subtype</label>
+              <select id="fuelSubtypeSelect"></select>
+            </div>
+            <div>
+              <label>C1</label>
+              <select id="c1Select"></select>
+            </div>
+            <div>
+              <label>C2</label>
+              <select id="c2Select"></select>
+            </div>
+            <div>
+              <label>Dataset (last)</label>
+              <select id="datasetSelect"></select>
+            </div>
+          </div>
+          <div class="tiny" style="margin-top:10px;">
+            Cascading: Sector → Fuel → Subtype → C1 → C2, Dataset is applied last.
+          </div>
+        </div>
+
+        <div class="box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+            <div style="font-weight:950; color:#113a57;">Rows</div>
+            <div style="display:flex; gap:8px;">
+              <button class="mini" id="btnAddRow">Add row</button>
+              <button class="mini" id="btnUseFilters">Use current filters</button>
+            </div>
+          </div>
+
+          <div style="overflow:auto; max-height:44vh;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:44px;">Use</th>
+                  <th style="min-width:140px;">Dataset</th>
+                  <th style="min-width:160px;">Sector</th>
+                  <th style="min-width:160px;">Fuel</th>
+                  <th style="min-width:200px;">Subtype</th>
+                  <th style="min-width:140px;">C1</th>
+                  <th style="min-width:160px;">C2</th>
+                  <th style="min-width:160px;">Activity value</th>
+                  <th style="min-width:140px;">Unit</th>
+                  <th style="min-width:160px;">Ref short</th>
+                  <th style="min-width:240px;">Ref full</th>
+                  <th style="width:70px;">Del</th>
+                </tr>
+              </thead>
+              <tbody id="activityBody">
+                <tr><td colspan="12" class="tiny">No rows yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="tiny" style="margin-top:10px;">
+            Only activity is user-provided here. EF always comes from our EF database and is selected on the right.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: concise EF selection -->
+    <div class="panel">
+      <h2> EF Selection (Concise)</h2>
+      <div class="scroll">
+        <div class="box">
+          <div style="font-weight:950; color:#113a57; margin-bottom:8px;">Pollutant</div>
+          <div class="pill" id="pollutantPills"></div>
+          <div class="tiny" id="efFileInfo" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="box">
+          <div style="font-weight:950; color:#113a57; margin-bottom:8px;">EF rows</div>
+          <div class="ef-list" id="efList"></div>
+
+          <div class="selected-box" id="selectedBox" style="display:none;">
+            <div class="selected-title"> Selected EF (value + unit only)</div>
+            <div id="selectedCompact"></div>
+          </div>
+
+          <div style="display:flex; gap:10px; margin-top:10px;">
+            <button class="btn primary" id="btnApplyToMain">Apply selection to main page</button>
+            <button class="btn" id="btnClear">Clear</button>
+          </div>
+
+          <div class="tiny" style="margin-top:8px;">
+            This page stores selection in localStorage and main page will read it automatically.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const LS = {
+    activityRows: "eh_activity_rows",
+    selectedActivityId: "eh_selected_activity_id",
+    selectedEFKeys: "eh_selected_ef_keys",
+    selectedEFRows: "eh_selected_ef_rows",
+  };
+
+  function lsLoad(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      return JSON.parse(raw);
+    } catch {
+      return fallback;
+    }
+  }
+  function lsSave(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+  }
+
+  function safeStr(x) {
+    if (x == null) return "";
+    const s = String(x).trim();
+    if (!s || s.toLowerCase() === "nan" || s.toLowerCase() === "none") return "";
+    return s;
+  }
+
+  async function apiGet(path, params = {}) {
+    const qs = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) {
+      const sv = safeStr(v);
+      if (sv !== "") qs.set(k, sv);
+    }
+    const url = qs.toString() ? `${path}?${qs}` : path;
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+    return await res.json();
+  }
+
+  // DOM
+  const elBack = document.getElementById("btnBack");
+  const elSave = document.getElementById("btnSave");
+
+  const elSector = document.getElementById("sectorSelect");
+  const elFuel = document.getElementById("fuelSelect");
+  const elSubtype = document.getElementById("fuelSubtypeSelect");
+  const elC1 = document.getElementById("c1Select");
+  const elC2 = document.getElementById("c2Select");
+  const elDataset = document.getElementById("datasetSelect"); // last
+
+  const elBody = document.getElementById("activityBody");
+  const btnAddRow = document.getElementById("btnAddRow");
+  const btnUseFilters = document.getElementById("btnUseFilters");
+
+  const elPills = document.getElementById("pollutantPills");
+  const elEfFileInfo = document.getElementById("efFileInfo");
+  const elEfList = document.getElementById("efList");
+
+  const elSelectedBox = document.getElementById("selectedBox");
+  const elSelectedCompact = document.getElementById("selectedCompact");
+  const btnApplyToMain = document.getElementById("btnApplyToMain");
+  const btnClear = document.getElementById("btnClear");
+
+  // State
+  const state = {
+    sector: "",
+    fuel: "",
+    subtype: "",
+    c1: "",
+    c2: "",
+    dataset: "",
+
+    pollutant: "NOx",
+    currentEFRows: [],
+    currentEfFile: "",
+
+    selectedEFKeys: new Set(lsLoad(LS.selectedEFKeys, [])),
+    selectedEFRows: lsLoad(LS.selectedEFRows, []),
+
+    activityRows: Array.isArray(lsLoad(LS.activityRows, [])) ? lsLoad(LS.activityRows, []) : [],
+    selectedActivityId: lsLoad(LS.selectedActivityId, null),
+  };
+
+  function efKey(r) {
+    return `${safeStr(r.pollutant)}|${safeStr(r.sheet)}|${safeStr(r.tech)}|${safeStr(r.ef)}|${safeStr(r.ef_raw)}|${safeStr(r.unit)}`;
+  }
+  function fmtEF(r) {
+    const ef = (r.ef != null && r.ef !== "") ? r.ef : (r.ef_raw || "");
+    return safeStr(ef);
+  }
+
+  function fillSelect(el, values, preferValue="") {
+    const old = preferValue || safeStr(el.value);
+    el.innerHTML = "";
+    const vals = (values || []).map(safeStr).filter(v => v !== "");
+    if (!vals.length) {
+      const op = document.createElement("option");
+      op.value = "";
+      op.textContent = "(none)";
+      el.appendChild(op);
+      el.value = "";
+      return "";
+    }
+    for (const v of vals) {
+      const op = document.createElement("option");
+      op.value = v;
+      op.textContent = v;
+      el.appendChild(op);
+    }
+    const exists = Array.from(el.options).some(o => o.value === old);
+    el.value = exists ? old : vals[0];
+    return el.value;
+  }
+
+  function syncFiltersFromUI() {
+    state.sector = safeStr(elSector.value);
+    state.fuel = safeStr(elFuel.value);
+    state.subtype = safeStr(elSubtype.value);
+    state.c1 = safeStr(elC1.value);
+    state.c2 = safeStr(elC2.value);
+    state.dataset = safeStr(elDataset.value); // last
+  }
+
+  async function refreshCascade(changedField) {
+    syncFiltersFromUI();
+    const data = await apiGet("/api/hierarchy", {
+      dataset: state.dataset,
+      sector: state.sector,
+      fuel: state.fuel,
+      fuel_subtypes: state.subtype,
+      c1: state.c1,
+      c2: state.c2
+    });
+
+    const order = ["sector", "fuel", "subtype", "c1", "c2", "dataset"];
+    const idx = order.indexOf(changedField);
+    const isDown = (f) => idx >= 0 && order.indexOf(f) > idx;
+    const datasetChanged = (changedField === "dataset");
+
+    fillSelect(elSector, data.sector || [], datasetChanged ? "" : (isDown("sector") ? "" : state.sector));
+    fillSelect(elFuel, data.fuel || [], (datasetChanged || isDown("fuel")) ? "" : state.fuel);
+    fillSelect(elSubtype, data.fuel_subtypes || [], (datasetChanged || isDown("subtype")) ? "" : state.subtype);
+    fillSelect(elC1, data.c1 || [], (datasetChanged || isDown("c1")) ? "" : state.c1);
+    fillSelect(elC2, data.c2 || [], (datasetChanged || isDown("c2")) ? "" : state.c2);
+    fillSelect(elDataset, data.dataset || [], isDown("dataset") ? "" : state.dataset);
+
+    syncFiltersFromUI();
+  }
+
+  function renderActivityTable() {
+    const rows = state.activityRows;
+    if (!rows.length) {
+      elBody.innerHTML = `<tr><td colspan="12" class="tiny">No rows yet.</td></tr>`;
+      return;
+    }
+    elBody.innerHTML = "";
+    for (const r of rows) {
+      const tr = document.createElement("tr");
+
+      const useTd = document.createElement("td");
+      const rb = document.createElement("input");
+      rb.type = "radio";
+      rb.name = "use_activity";
+      rb.checked = (state.selectedActivityId === r.id);
+      rb.addEventListener("change", () => {
+        state.selectedActivityId = r.id;
+        lsSave(LS.selectedActivityId, state.selectedActivityId);
+      });
+      useTd.appendChild(rb);
+      tr.appendChild(useTd);
+
+      function tdInput(field, placeholder="") {
+        const td = document.createElement("td");
+        const inp = document.createElement("input");
+        inp.value = safeStr(r[field]);
+        inp.placeholder = placeholder;
+        inp.addEventListener("input", (e) => {
+          r[field] = e.target.value;
+        });
+        td.appendChild(inp);
+        return td;
+      }
+
+      tr.appendChild(tdInput("dataset", "IEA/USGS/WSA/GFED/OTHER"));
+      tr.appendChild(tdInput("sector", "sector"));
+      tr.appendChild(tdInput("fuel", "fuel"));
+      tr.appendChild(tdInput("subtype", "subtype"));
+      tr.appendChild(tdInput("c1", "C1"));
+      tr.appendChild(tdInput("c2", "C2"));
+      tr.appendChild(tdInput("value", "1"));
+      tr.appendChild(tdInput("unit", "TJ / t fuel / ..."));
+      tr.appendChild(tdInput("ref_short", "ref code"));
+      tr.appendChild(tdInput("ref_full", "reference full"));
+
+      const delTd = document.createElement("td");
+      const del = document.createElement("button");
+      del.className = "mini";
+      del.textContent = "Del";
+      del.addEventListener("click", () => {
+        state.activityRows = state.activityRows.filter(x => x.id !== r.id);
+        if (state.selectedActivityId === r.id) state.selectedActivityId = null;
+        renderActivityTable();
+      });
+      delTd.appendChild(del);
+      tr.appendChild(delTd);
+
+      elBody.appendChild(tr);
+    }
+  }
+
+  function addEmptyRow() {
+    const row = {
+      id: Date.now() + Math.random(),
+      dataset: "",
+      sector: "",
+      fuel: "",
+      subtype: "",
+      c1: "",
+      c2: "",
+      value: "1",
+      unit: "",
+      ref_short: "",
+      ref_full: ""
+    };
+    state.activityRows.push(row);
+    state.selectedActivityId = row.id;
+    renderActivityTable();
+  }
+
+  function addRowFromFilters() {
+    syncFiltersFromUI();
+    const row = {
+      id: Date.now() + Math.random(),
+      dataset: state.dataset,
+      sector: state.sector,
+      fuel: state.fuel,
+      subtype: state.subtype,
+      c1: state.c1,
+      c2: state.c2,
+      value: "1",
+      unit: "",
+      ref_short: "",
+      ref_full: ""
+    };
+    state.activityRows.push(row);
+    state.selectedActivityId = row.id;
+    renderActivityTable();
+  }
+
+  async function loadMetaAndPills() {
+    const meta = await apiGet("/api/meta");
+    const pols = meta.pollutants || [];
+    if (!pols.length) {
+      elPills.innerHTML = `<div class="tiny">No EF files.</div>`;
+      return;
+    }
+    if (!pols.includes(state.pollutant)) state.pollutant = pols[0];
+
+    elPills.innerHTML = "";
+    for (const p of pols) {
+      const b = document.createElement("button");
+      b.textContent = p;
+      b.dataset.pol = p;
+      if (p === state.pollutant) b.classList.add("active");
+      b.addEventListener("click", async () => {
+        state.pollutant = p;
+        Array.from(elPills.querySelectorAll("button")).forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        await loadScenario();
+        renderEFList();
+        renderSelectedCompact();
+      });
+      elPills.appendChild(b);
+    }
+  }
+
+  async function loadScenario() {
+    syncFiltersFromUI();
+    const res = await apiGet("/api/scenario", {
+      pollutant: state.pollutant,
+      dataset: state.dataset,
+      sector: state.sector,
+      fuel: state.fuel,
+      fuel_subtypes: state.subtype,
+      c1: state.c1,
+      c2: state.c2
+    });
+    state.currentEFRows = res.rows || [];
+    state.currentEfFile = res.ef_file || "";
+    elEfFileInfo.textContent = state.currentEfFile ? `EF file: ${state.currentEfFile}` : "";
+  }
+
+  function renderEFList() {
+    const rows = state.currentEFRows || [];
+    elEfList.innerHTML = "";
+    if (!rows.length) {
+      elEfList.innerHTML = `<div class="tiny" style="padding:10px;">No EF rows for current filters.</div>`;
+      return;
+    }
+    for (const r of rows) {
+      const key = efKey(r);
+      const div = document.createElement("div");
+      div.className = "ef-item";
+      if (state.selectedEFKeys.has(key)) div.classList.add("selected");
+
+      const ef = fmtEF(r) || "(EF missing)";
+      const unit = safeStr(r.unit) || "";
+      const tech = safeStr(r.tech) || "";
+
+      div.innerHTML = `
+        <div class="ef-line1">${tech}</div>
+        <div class="ef-line2">EF=${ef} ${unit}</div>
+      `;
+      div.addEventListener("click", () => {
+        if (state.selectedEFKeys.has(key)) state.selectedEFKeys.delete(key);
+        else state.selectedEFKeys.add(key);
+
+        const selected = [];
+        for (const rr of state.currentEFRows) {
+          if (state.selectedEFKeys.has(efKey(rr))) selected.push(rr);
+        }
+        state.selectedEFRows = selected;
+
+        renderEFList();
+        renderSelectedCompact();
+      });
+
+      elEfList.appendChild(div);
+    }
+  }
+
+  function renderSelectedCompact() {
+    const rows = state.selectedEFRows || [];
+    if (!rows.length) {
+      elSelectedBox.style.display = "none";
+      elSelectedCompact.innerHTML = "";
+      return;
+    }
+    elSelectedBox.style.display = "block";
+    const lines = rows.slice(0, 30).map(r => {
+      const ef = fmtEF(r) || "(EF missing)";
+      const unit = safeStr(r.unit) || "";
+      return `<div class="selected-row">EF=${ef} ${unit}</div>`;
+    }).join("");
+    elSelectedCompact.innerHTML = lines;
+  }
+
+  function persistAll() {
+    lsSave(LS.activityRows, state.activityRows);
+    lsSave(LS.selectedActivityId, state.selectedActivityId);
+    lsSave(LS.selectedEFKeys, Array.from(state.selectedEFKeys));
+    lsSave(LS.selectedEFRows, state.selectedEFRows || []);
+  }
+
+  // bindings
+  elBack.addEventListener("click", () => {
+    persistAll();
+    window.location.href = "/index.html";
+  });
+
+  elSave.addEventListener("click", () => {
+    persistAll();
+    alert("Saved. Main page will read these values.");
+  });
+
+  btnAddRow.addEventListener("click", () => addEmptyRow());
+  btnUseFilters.addEventListener("click", () => addRowFromFilters());
+
+  btnApplyToMain.addEventListener("click", () => {
+    persistAll();
+    alert("Applied. Go back to main page and click Reload if needed.");
+  });
+
+  btnClear.addEventListener("click", () => {
+    state.selectedEFKeys = new Set();
+    state.selectedEFRows = [];
+    renderEFList();
+    renderSelectedCompact();
+  });
+
+  // cascade events
+  elSector.addEventListener("change", async () => { await refreshCascade("sector"); await loadScenario(); renderEFList(); renderSelectedCompact(); });
+  elFuel.addEventListener("change", async () => { await refreshCascade("fuel"); await loadScenario(); renderEFList(); renderSelectedCompact(); });
+  elSubtype.addEventListener("change", async () => { await refreshCascade("subtype"); await loadScenario(); renderEFList(); renderSelectedCompact(); });
+  elC1.addEventListener("change", async () => { await refreshCascade("c1"); await loadScenario(); renderEFList(); renderSelectedCompact(); });
+  elC2.addEventListener("change", async () => { await refreshCascade("c2"); await loadScenario(); renderEFList(); renderSelectedCompact(); });
+  elDataset.addEventListener("change", async () => { await refreshCascade("dataset"); await loadScenario(); renderEFList(); renderSelectedCompact(); });
+
+  // boot
+  async function boot() {
+    await loadMetaAndPills();
+    await refreshCascade("dataset"); // init consistent
+    await loadScenario();
+    renderEFList();
+    renderSelectedCompact();
+    renderActivityTable();
+  }
+
+  boot().catch(e => {
+    console.error(e);
+    alert("Boot failed: " + e.message);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Emission Horizon · Inventory Platform</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background: #f4f7fc;
+      min-height: 100vh;
+      padding: 20px;
+      color: #1e293b;
+    }
+
+    .topbar {
+      background: white;
+      border-radius: 24px;
+      padding: 16px 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 20px -6px rgba(0, 20, 40, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(2px);
+    }
+
+    .topbar__left {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.6rem;
+      background: linear-gradient(135deg, #0f2b4b, #1b4a7a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand .dot {
+      width: 10px;
+      height: 10px;
+      background: #1b4a7a;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px #dbe9f7;
+    }
+
+    .subtitle {
+      background: #e9eff8;
+      padding: 6px 14px;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #1e4a6d;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+    }
+
+    .topbar__right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .btn {
+      background: white;
+      border: 1px solid #cdddec;
+      padding: 8px 18px;
+      border-radius: 40px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: #254f6e;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: #f0f5fe;
+      border-color: #7da1c4;
+      box-shadow: 0 6px 12px -8px #1e4a6d30;
+    }
+
+    .btn.primary {
+      background: #1b4a7a;
+      border-color: #1b4a7a;
+      color: white;
+      box-shadow: 0 6px 12px -10px rgba(27, 74, 122, 0.5);
+    }
+
+    .badge {
+      background: #d5e6f2;
+      padding: 6px 14px;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #103450;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge.online::before {
+      content: '';
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background: #2ecc71;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px #bef5d5;
+    }
+
+    .badge.offline::before {
+      content: '';
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background: #e74c3c;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px #f7c9c4;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.15fr 1.35fr 1.7fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: white;
+      border-radius: 28px;
+      padding: 22px 20px;
+      box-shadow: 0 20px 35px -10px rgba(20, 50, 70, 0.15);
+      transition: box-shadow 0.2s;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(4px);
+    }
+
+    .panel h2 {
+      font-size: 1.2rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #0c2c44;
+      border-bottom: 2px solid #e5eef9;
+      padding-bottom: 12px;
+    }
+
+    .hierarchy-card {
+      background: #f6faff;
+      border-radius: 20px;
+      padding: 16px 14px;
+      margin-top: 8px;
+      border: 1px solid #cfe2f2;
+    }
+
+    .hierarchy-row {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 14px;
+    }
+
+    .hierarchy-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .hierarchy-row label {
+      font-size: 0.78rem;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: #3d6182;
+      margin-bottom: 6px;
+    }
+
+    .hierarchy-row select,
+    .hierarchy-row input {
+      background: white;
+      border: 1px solid #bdd6ec;
+      border-radius: 30px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .hint {
+      background: #ecf3fa;
+      border-radius: 18px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      color: #215a7c;
+      border-left: 4px solid #2e77b0;
+      margin-top: 12px;
+    }
+
+    .tiny {
+      font-size: 0.82rem;
+      color: #5f83a2;
+      line-height: 1.45;
+    }
+
+    .pollutant-selector {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pollutant-group {
+      background: white;
+      border-radius: 40px;
+      padding: 4px;
+      border: 1px solid #b9d7f2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pollutant-group button {
+      background: transparent;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 40px;
+      font-weight: 650;
+      color: #1c4d73;
+      cursor: pointer;
+      transition: 0.1s;
+      user-select: none;
+    }
+
+    .pollutant-group button.active {
+      background: #1b4a7a;
+      color: white;
+      box-shadow: 0 4px 8px #abc0d6;
+    }
+
+    .sub-box {
+      background: #ffffff;
+      border: 1px solid #b7d3ed;
+      border-radius: 16px;
+      padding: 10px 12px;
+      max-height: 190px;
+      overflow-y: auto;
+      display: none;
+      margin-bottom: 12px;
+    }
+
+    .sub-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 6px;
+      border-bottom: 1px solid #eef5fb;
+      font-size: 0.9rem;
+      color: #153e5c;
+    }
+
+    .sub-item:last-child {
+      border-bottom: none;
+    }
+
+    .sub-item input {
+      transform: scale(1.08);
+    }
+
+    .result {
+      background: #f6fafe;
+      border-radius: 22px;
+      padding: 16px;
+    }
+
+    .table-wrap {
+      max-height: 380px;
+      overflow-y: auto;
+      border-radius: 20px;
+    }
+
+    .tech-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px #d4e2f0;
+    }
+
+    .tech-table th {
+      background: #e4f0fa;
+      padding: 12px 8px;
+      font-weight: 750;
+      color: #153e5c;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .tech-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #d3e5f5;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .clickable-row {
+      cursor: pointer;
+    }
+
+    .clickable-row:hover {
+      background: #eef6ff;
+    }
+
+    .clickable-row.selected {
+      background: #e7f6ef;
+      outline: 1px solid #b7ebcc;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #cfe2f2;
+      border-radius: 18px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .card-title {
+      font-weight: 800;
+      color: #113a57;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kv {
+      font-size: 0.9rem;
+      color: #1e4a6d;
+      line-height: 1.55;
+    }
+
+    .kv b {
+      color: #0c2c44;
+    }
+
+    .calc-block {
+      background: #f8fcff;
+      border: 1px solid #cfe2f2;
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .activity-item {
+      background: #f8fcff;
+      border: 1px solid #cfe2f2;
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .activity-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .activity-header strong {
+      color: #113a57;
+      line-height: 1.3;
+      font-size: 0.95rem;
+    }
+
+    .delete-item {
+      background: #fee2e2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      padding: 4px 10px;
+      border-radius: 30px;
+      font-size: 0.75rem;
+      font-weight: 650;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .tech-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 10px 12px;
+      border: 1px solid #d4e5f5;
+    }
+
+    .tech-name {
+      min-width: 150px;
+      font-weight: 650;
+      color: #1b4a7a;
+    }
+
+    .tech-ef {
+      min-width: 80px;
+      color: #2e5f3e;
+      font-weight: 650;
+      text-align: right;
+    }
+
+    .tech-unit {
+      min-width: 120px;
+      color: #5f83a2;
+      font-size: 0.8rem;
+    }
+
+    .slider-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 260px;
+    }
+
+    .slider-container input[type=range] {
+      flex: 1;
+      height: 6px;
+      border-radius: 10px;
+      background: #d4e5f5;
+      cursor: grab;
+    }
+
+    .slider-container input[type=range]:active {
+      cursor: grabbing;
+    }
+
+    .percent-input {
+      width: 68px;
+      text-align: right;
+      border: 1px solid #bdd6ec;
+      border-radius: 20px;
+      padding: 4px 8px;
+    }
+
+    .tech-preview {
+      min-width: 92px;
+      text-align: right;
+      font-weight: 750;
+      color: #0f3d25;
+    }
+
+    .total-activity {
+      margin: 10px 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .total-activity label {
+      font-weight: 650;
+      color: #113a57;
+      min-width: 100px;
+    }
+
+    .total-activity input {
+      width: 140px;
+      background: white;
+      border: 1px solid #bdd6ec;
+      border-radius: 30px;
+      padding: 8px 12px;
+    }
+
+    .sum-check {
+      font-size: 0.8rem;
+      color: #b45309;
+      margin-top: 8px;
+    }
+
+    .sum-check.ok {
+      color: #0f3d25;
+    }
+
+    .grand-total {
+      background: #ecfdf3;
+      border: 1px solid #a7f0c3;
+      border-radius: 40px;
+      padding: 12px 16px;
+      font-weight: 850;
+      font-size: 1.15rem;
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+
+    .mini-btn {
+      border: 1px solid #cdddec;
+      background: white;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .mini-btn:hover {
+      background: #f0f5fe;
+      border-color: #7da1c4;
+    }
+
+    .activity-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px #d4e2f0;
+      font-size: 0.85rem;
+    }
+
+    .activity-table th {
+      background: #e4f0fa;
+      padding: 10px 8px;
+      font-weight: 750;
+      color: #153e5c;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      text-align: left;
+    }
+
+    .activity-table td {
+      padding: 8px 8px;
+      border-bottom: 1px solid #d3e5f5;
+      vertical-align: top;
+    }
+
+    .activity-table input {
+      width: 100%;
+      border: 1px solid #bdd6ec;
+      border-radius: 12px;
+      padding: 6px 8px;
+      font-size: 0.85rem;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #cfe2f2;
+      background: #f6faff;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: #1e4a6d;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar__left">
+      <div class="brand"><span class="dot"></span>Emission Horizon</div>
+      <div class="subtitle">Activity × EF → Emission</div>
+    </div>
+    <div class="topbar__right">
+      <button id="btnReload" class="btn">⟲ Reload</button>
+      <span id="healthBadge" class="badge offline">Disconnected</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left: Cascading filters -->
+    <section class="panel">
+      <h2>Activity Path Filters</h2>
+
+      <div class="hierarchy-card">
+        <div class="hierarchy-row">
+          <label>Dataset</label>
+          <select id="datasetSelect"></select>
+        </div>
+
+        <div class="hierarchy-row">
+          <label>Sector</label>
+          <select id="sectorSelect"></select>
+        </div>
+
+        <div class="hierarchy-row">
+          <label>Fuel</label>
+          <select id="fuelSelect"></select>
+        </div>
+
+        <div class="hierarchy-row">
+          <label>Fuel subtype</label>
+          <select id="fuelSubtypeSelect"></select>
+        </div>
+
+        <div class="hierarchy-row">
+          <label>C1 (source code)</label>
+          <select id="c1Select"></select>
+        </div>
+
+        <div class="hierarchy-row">
+          <label>C2 (source code)</label>
+          <select id="c2Select"></select>
+        </div>
+      </div>
+
+      <div class="hint">
+        <div class="tiny">Cascading rule: each selection updates the next dropdown and refreshes EF.</div>
+        <div class="tiny" id="hintTech"></div>
+      </div>
+    </section>
+
+    <!-- Middle: EF -->
+    <section class="panel">
+      <h2>Emission Factors</h2>
+
+      <div class="pollutant-selector">
+        <div class="pollutant-group" id="pollutantGroup"></div>
+      </div>
+      <div id="subBox" class="sub-box"></div>
+
+      <div class="result">
+        <div class="table-wrap">
+          <table class="tech-table" id="efTable">
+            <thead>
+              <tr>
+                <th>Sheet</th>
+                <th>Technology</th>
+                <th>EF</th>
+                <th>Unit</th>
+              </tr>
+            </thead>
+            <tbody id="efBody">
+              <tr><td colspan="4" class="tiny">No matching EF rows.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Selected EF card -->
+      <div id="selectedEfCard" class="card" style="display:none;">
+        <div class="card-title">
+          <span>Your emission factors (<span id="selectedCount">0</span>)</span>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button id="btnClearSelected" class="mini-btn">Clear</button>
+          </div>
+        </div>
+        <div id="selectedEfList" class="tiny"></div>
+      </div>
+
+      <div style="margin-top: 12px; display:flex; justify-content: space-between; gap: 10px; align-items:center;">
+        <div class="tiny" id="efFileInfo"></div>
+        <button id="addActivityBtn" class="btn primary">➕ Add to calculation</button>
+      </div>
+    </section>
+
+    <!-- Right: Activity inputs + Calculation -->
+    <section class="panel" style="max-height: 90vh; overflow-y: auto;">
+      <h2>Emission Calculation</h2>
+
+      <!-- Activity Inputs -->
+      <div class="calc-block">
+        <div class="card-title" style="margin-bottom:10px;">
+          <span>Activity Inputs</span>
+          <div style="display:flex; gap:8px;">
+            <button id="btnUseCurrentFilters" class="mini-btn">Use current filters</button>
+            <button id="btnAddActivityRow" class="mini-btn">Add row</button>
+          </div>
+        </div>
+
+        <div class="tiny" style="margin-bottom:8px;">
+          Input activity value/unit here. Select one row (radio) before adding to calculation.
+        </div>
+
+        <div class="table-wrap" style="max-height:240px;">
+          <table class="activity-table">
+            <thead>
+              <tr>
+                <th style="width:34px;">Use</th>
+                <th>Dataset</th>
+                <th>Sector</th>
+                <th>Fuel</th>
+                <th>Subtype</th>
+                <th style="width:70px;">C1</th>
+                <th style="width:90px;">C2</th>
+                <th style="width:120px;">Activity value</th>
+                <th style="width:100px;">Unit</th>
+                <th style="width:120px;">Ref short</th>
+                <th style="width:160px;">Ref full</th>
+                <th style="width:60px;">Del</th>
+              </tr>
+            </thead>
+            <tbody id="activityBody">
+              <tr><td colspan="12" class="tiny">No activity rows yet. Click “Use current filters” or “Add row”.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="chip" id="activeActivityChip" style="display:none;"></div>
+      </div>
+
+      <!-- Calculation items -->
+      <div id="calculationItems"></div>
+      <div id="grandTotal" class="grand-total">Total: 0</div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      // -----------------------
+      // DOM
+      // -----------------------
+      const elHealth = document.getElementById("healthBadge");
+      const elReload = document.getElementById("btnReload");
+
+      const elDataset = document.getElementById("datasetSelect");
+      const elSector = document.getElementById("sectorSelect");
+      const elFuel = document.getElementById("fuelSelect");
+      const elFuelSubtype = document.getElementById("fuelSubtypeSelect");
+      const elC1 = document.getElementById("c1Select");
+      const elC2 = document.getElementById("c2Select");
+
+      const elHintTech = document.getElementById("hintTech");
+
+      const elPollGroup = document.getElementById("pollutantGroup");
+      const elSubBox = document.getElementById("subBox");
+
+      const elEfBody = document.getElementById("efBody");
+      const elEfFileInfo = document.getElementById("efFileInfo");
+
+      const elSelectedEfCard = document.getElementById("selectedEfCard");
+      const elSelectedCount = document.getElementById("selectedCount");
+      const elSelectedEfList = document.getElementById("selectedEfList");
+      const elBtnClearSelected = document.getElementById("btnClearSelected");
+
+      const elAddToCalc = document.getElementById("addActivityBtn");
+
+      const elActivityBody = document.getElementById("activityBody");
+      const elBtnUseCurrentFilters = document.getElementById("btnUseCurrentFilters");
+      const elBtnAddActivityRow = document.getElementById("btnAddActivityRow");
+      const elActiveActivityChip = document.getElementById("activeActivityChip");
+
+      const elCalcContainer = document.getElementById("calculationItems");
+      const elGrandTotal = document.getElementById("grandTotal");
+
+      // -----------------------
+      // State
+      // -----------------------
+      const state = {
+        dataset: "",
+        sector: "",
+        fuel: "",
+        fuel_subtypes: "",
+        c1: "",
+        c2: "",
+
+        pollutant: "NOx",
+        pah_selected: new Set(),
+        pm_selected: "PM2.5",
+        pah_items: [],
+
+        currentEFRows: [],
+        currentEfFile: "",
+
+        // EF selection
+        selectedEFKeys: new Set(),
+        selectedEFRows: [],
+
+        // Activity inputs table
+        activityRows: [],            // each: {id, dataset, sector, fuel, subtype, c1, c2, value, unit, ref_short, ref_full}
+        selectedActivityId: null,    // currently selected row for "Add to calculation"
+
+        // Calculation items
+        activityItems: []            // each: {id, params, efRows, allocations[], totalActivity, activityUnit, ref_short, ref_full}
+      };
+
+      // Item UI refs (to avoid re-render on drag)
+      const uiByItemId = new Map(); // itemId -> {root, rows:[{range,num,preview}], subtotalEl, sumEl, totalInput, infoEl}
+
+      // -----------------------
+      // Helpers
+      // -----------------------
+      function safeStr(x) {
+        if (x == null) return "";
+        const s = String(x).trim();
+        if (!s || s.toLowerCase() === "nan" || s.toLowerCase() === "none") return "";
+        return s;
+      }
+
+      function getVal(el) { return safeStr(el && el.value); }
+
+      function setVal(el, v) {
+        const s = safeStr(v);
+        if (!el) return;
+        const opts = Array.from(el.options || []);
+        if (opts.some(o => o.value === s)) el.value = s;
+      }
+
+      async function apiGet(path, params = {}) {
+        const qs = new URLSearchParams();
+        for (const [k, v] of Object.entries(params)) {
+          const sv = safeStr(v);
+          if (sv !== "") qs.set(k, sv);
+        }
+        const url = qs.toString() ? `${path}?${qs}` : path;
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+        return await res.json();
+      }
+
+      function fillSelect(el, values, keep = true) {
+        const old = keep ? getVal(el) : "";
+        el.innerHTML = "";
+
+        const vals = (values || []).map(safeStr).filter(v => v !== "");
+        if (vals.length === 0) {
+          const op = document.createElement("option");
+          op.value = "";
+          op.textContent = "(none)";
+          el.appendChild(op);
+          return;
+        }
+
+        for (const v of vals) {
+          const op = document.createElement("option");
+          op.value = v;
+          op.textContent = v;
+          el.appendChild(op);
+        }
+        if (old && Array.from(el.options).some(o => o.value === old)) el.value = old;
+      }
+
+      function syncFiltersFromUI() {
+        state.dataset = getVal(elDataset);
+        state.sector = getVal(elSector);
+        state.fuel = getVal(elFuel);
+        state.fuel_subtypes = getVal(elFuelSubtype);
+        state.c1 = getVal(elC1);
+        state.c2 = getVal(elC2);
+      }
+
+      function currentParams() {
+        return {
+          dataset: state.dataset,
+          sector: state.sector,
+          fuel: state.fuel,
+          fuel_subtypes: state.fuel_subtypes,
+          c1: state.c1,
+          c2: state.c2,
+          pollutant: state.pollutant,
+          sub: (state.pollutant === "PM" ? state.pm_selected : (state.pollutant === "PAHs" ? Array.from(state.pah_selected).join(",") : "")),
+          ef_file: state.currentEfFile
+        };
+      }
+
+      function paramsDesc(p) {
+        return `DS:${p.dataset || "?"} Sector:${p.sector || "?"} Fuel:${p.fuel || "?"} Sub:${p.fuel_subtypes || "?"} C1:${p.c1 || "?"} C2:${p.c2 || "?"} Pol:${p.pollutant || "?"}${p.sub ? " Sub:" + p.sub : ""}`;
+      }
+
+      function efKey(r) {
+        return `${safeStr(r.pollutant)}|${safeStr(r.sheet)}|${safeStr(r.tech)}|${safeStr(r.ef)}|${safeStr(r.ef_raw)}|${safeStr(r.unit)}`;
+      }
+
+      function fmtEF(r) {
+        const ef = (r.ef != null && r.ef !== "") ? r.ef : (r.ef_raw || "");
+        return safeStr(ef);
+      }
+
+      function numEF(r) {
+        const v = r.ef;
+        if (typeof v === "number" && !isNaN(v)) return v;
+        const s = safeStr(r.ef_raw);
+        if (!s) return null;
+        const n = Number(s);
+        return isNaN(n) ? null : n;
+      }
+
+      // -----------------------
+      // EF rendering + selection
+      // -----------------------
+      function renderSelectedEfCard() {
+        const rows = state.selectedEFRows;
+        if (!rows || rows.length === 0) {
+          elSelectedEfCard.style.display = "none";
+          elSelectedEfList.innerHTML = "";
+          elSelectedCount.textContent = "0";
+          return;
+        }
+
+        elSelectedEfCard.style.display = "block";
+        elSelectedCount.textContent = String(rows.length);
+
+        const lines = rows.slice(0, 30).map(r => {
+          const tech = safeStr(r.tech) || "(tech missing)";
+          const ef = fmtEF(r) || "(EF missing)";
+          const unit = safeStr(r.unit) || "";
+          return `• ${safeStr(r.sheet)} · ${tech} · EF=${ef} ${unit}`;
+        });
+        const more = rows.length > 30 ? `<div class="tiny">+ ${rows.length - 30} more…</div>` : "";
+        elSelectedEfList.innerHTML = `<div class="tiny">${lines.join("<br/>")}</div>${more}`;
+      }
+
+      function renderEFRows(rows) {
+        elEfBody.innerHTML = "";
+        if (!rows || rows.length === 0) {
+          elEfBody.innerHTML = `<tr><td colspan="4" class="tiny">No EF rows match the selected filters.</td></tr>`;
+          return;
+        }
+
+        for (const r of rows) {
+          const tr = document.createElement("tr");
+          tr.className = "clickable-row";
+
+          const key = efKey(r);
+          if (state.selectedEFKeys.has(key)) tr.classList.add("selected");
+
+          tr.innerHTML = `
+            <td>${safeStr(r.sheet)}</td>
+            <td>${safeStr(r.tech) || ""}</td>
+            <td>${fmtEF(r)}</td>
+            <td>${safeStr(r.unit) || ""}</td>
+          `;
+
+          tr.addEventListener("click", () => {
+            if (state.selectedEFKeys.has(key)) {
+              state.selectedEFKeys.delete(key);
+            } else {
+              state.selectedEFKeys.add(key);
+            }
+            // rebuild selected rows based on current table rows (stable)
+            const selected = [];
+            for (const rr of state.currentEFRows) {
+              if (state.selectedEFKeys.has(efKey(rr))) selected.push(rr);
+            }
+            state.selectedEFRows = selected;
+
+            // update row UI
+            tr.classList.toggle("selected");
+            renderSelectedEfCard();
+          });
+
+          elEfBody.appendChild(tr);
+        }
+      }
+
+      // -----------------------
+      // Cascading hierarchy
+      // -----------------------
+      async function loadHierarchy() {
+        syncFiltersFromUI();
+        const data = await apiGet("/api/hierarchy", {
+          dataset: state.dataset,
+          sector: state.sector,
+          fuel: state.fuel,
+          fuel_subtypes: state.fuel_subtypes,
+          c1: state.c1,
+          c2: state.c2
+        });
+
+        fillSelect(elDataset, data.dataset || [], true);
+        fillSelect(elSector, data.sector || [], true);
+        fillSelect(elFuel, data.fuel || [], true);
+        fillSelect(elFuelSubtype, data.fuel_subtypes || [], true);
+        fillSelect(elC1, data.c1 || [], true);
+        fillSelect(elC2, data.c2 || [], true);
+
+        const techHint = (data.tech_codes && data.tech_codes.length)
+          ? `Tech codes in mapping: ${data.tech_codes.slice(0, 18).join(", ")}${data.tech_codes.length > 18 ? " …" : ""}`
+          : "";
+        elHintTech.textContent = techHint;
+      }
+
+      // -----------------------
+      // Pollutants
+      // -----------------------
+      async function loadMeta() {
+        const meta = await apiGet("/api/meta");
+        if (elHealth) {
+          elHealth.classList.remove("offline");
+          elHealth.classList.add("online");
+          elHealth.textContent = `Connected · EF files: ${meta.ef_files ?? 0}`;
+        }
+
+        const pols = meta.pollutants || [];
+        if (pols.length === 0) {
+          elPollGroup.innerHTML = `<span class="tiny">No EF files</span>`;
+          return;
+        }
+
+        if (!pols.includes(state.pollutant)) state.pollutant = pols[0];
+
+        elPollGroup.innerHTML = "";
+        for (const p of pols) {
+          const btn = document.createElement("button");
+          btn.setAttribute("data-pol", p);
+          btn.textContent = p;
+          if (p === state.pollutant) btn.classList.add("active");
+          elPollGroup.appendChild(btn);
+        }
+
+        await loadSubPollutantsIfNeeded();
+      }
+
+      async function loadSubPollutantsIfNeeded() {
+        const pol = state.pollutant;
+        if (pol !== "PAHs" && pol !== "PM") {
+          elSubBox.style.display = "none";
+          elSubBox.innerHTML = "";
+          return;
+        }
+
+        elSubBox.style.display = "block";
+        elSubBox.innerHTML = `<div class="tiny">Loading sub-pollutants…</div>`;
+        const data = await apiGet("/api/sub_pollutants", { pollutant: pol });
+        const items = data.items || [];
+        elSubBox.innerHTML = "";
+
+        if (items.length === 0) {
+          elSubBox.innerHTML = `<div class="tiny">No sub-pollutants</div>`;
+          return;
+        }
+
+        if (pol === "PAHs") {
+          state.pah_items = items;
+          if (state.pah_selected.size === 0 && items.length) state.pah_selected.add(items[0].code);
+
+          for (const it of items) {
+            const row = document.createElement("div");
+            row.className = "sub-item";
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.value = it.code;
+            cb.checked = state.pah_selected.has(it.code);
+            const label = document.createElement("div");
+            label.textContent = it.name;
+
+            cb.addEventListener("change", async () => {
+              if (cb.checked) state.pah_selected.add(it.code);
+              else state.pah_selected.delete(it.code);
+              await loadScenario();
+            });
+
+            row.appendChild(cb);
+            row.appendChild(label);
+            elSubBox.appendChild(row);
+          }
+        } else {
+          const defaultSub = items.find(i => i.code === "PM2.5") ? "PM2.5" : items[0].code;
+          if (!state.pm_selected) state.pm_selected = defaultSub;
+
+          for (const it of items) {
+            const row = document.createElement("div");
+            row.className = "sub-item";
+            const rb = document.createElement("input");
+            rb.type = "radio";
+            rb.name = "pm_sub";
+            rb.value = it.code;
+            rb.checked = (state.pm_selected === it.code);
+            const label = document.createElement("div");
+            label.textContent = it.name;
+
+            rb.addEventListener("change", async () => {
+              state.pm_selected = it.code;
+              await loadScenario();
+            });
+
+            row.appendChild(rb);
+            row.appendChild(label);
+            elSubBox.appendChild(row);
+          }
+        }
+      }
+
+      // -----------------------
+      // Load EF scenario
+      // -----------------------
+      async function loadScenario() {
+        syncFiltersFromUI();
+
+        const pol = state.pollutant;
+        if (!pol) return;
+
+        const params = {
+          pollutant: pol,
+          dataset: state.dataset,
+          sector: state.sector,
+          fuel: state.fuel,
+          fuel_subtypes: state.fuel_subtypes,
+          c1: state.c1,
+          c2: state.c2
+        };
+
+        let rows = [];
+        let efFile = "";
+
+        if (pol === "PAHs") {
+          const subs = Array.from(state.pah_selected);
+          if (subs.length === 0) {
+            rows = [];
+          } else {
+            const tasks = subs.map(sub => apiGet("/api/scenario", { ...params, sub }));
+            const results = await Promise.all(tasks);
+            const merged = [];
+            const seen = new Set();
+
+            for (const res of results) {
+              efFile = res.ef_file || efFile;
+              for (const r of (res.rows || [])) {
+                const k = efKey(r);
+                if (!seen.has(k)) {
+                  seen.add(k);
+                  merged.push(r);
+                }
+              }
+            }
+            rows = merged;
+          }
+        } else if (pol === "PM") {
+          const sub = state.pm_selected || "PM2.5";
+          const res = await apiGet("/api/scenario", { ...params, sub });
+          efFile = res.ef_file || "";
+          rows = res.rows || [];
+        } else {
+          const res = await apiGet("/api/scenario", params);
+          efFile = res.ef_file || "";
+          rows = res.rows || [];
+        }
+
+        state.currentEFRows = rows;
+        state.currentEfFile = efFile;
+
+        // Keep selectedEFKeys stable: only keep keys that still exist in current list
+        const newSelected = [];
+        for (const rr of rows) {
+          if (state.selectedEFKeys.has(efKey(rr))) newSelected.push(rr);
+        }
+        state.selectedEFRows = newSelected;
+
+        renderEFRows(rows);
+        renderSelectedEfCard();
+
+        elEfFileInfo.textContent = efFile ? `EF file: ${efFile}` : "";
+      }
+
+      // -----------------------
+      // Activity Inputs Table
+      // -----------------------
+      function renderActivityTable() {
+        const rows = state.activityRows;
+
+        if (!rows || rows.length === 0) {
+          elActivityBody.innerHTML = `<tr><td colspan="12" class="tiny">No activity rows yet. Click “Use current filters” or “Add row”.</td></tr>`;
+          elActiveActivityChip.style.display = "none";
+          return;
+        }
+
+        elActivityBody.innerHTML = "";
+        for (const r of rows) {
+          const tr = document.createElement("tr");
+
+          const radioTd = document.createElement("td");
+          const rb = document.createElement("input");
+          rb.type = "radio";
+          rb.name = "activity_use";
+          rb.checked = (state.selectedActivityId === r.id);
+          rb.addEventListener("change", () => {
+            state.selectedActivityId = r.id;
+            renderActivityTable(); // tiny refresh OK
+          });
+          radioTd.appendChild(rb);
+
+          function cellInput(field, placeholder = "") {
+            const td = document.createElement("td");
+            const inp = document.createElement("input");
+            inp.value = safeStr(r[field]);
+            inp.placeholder = placeholder;
+            inp.addEventListener("input", (e) => { r[field] = e.target.value; updateActiveActivityChip(); });
+            td.appendChild(inp);
+            return td;
+          }
+
+          const delTd = document.createElement("td");
+          const del = document.createElement("button");
+          del.className = "mini-btn";
+          del.textContent = "Del";
+          del.addEventListener("click", () => {
+            state.activityRows = state.activityRows.filter(x => x.id !== r.id);
+            if (state.selectedActivityId === r.id) state.selectedActivityId = null;
+            renderActivityTable();
+            updateActiveActivityChip();
+          });
+          delTd.appendChild(del);
+
+          tr.appendChild(radioTd);
+          tr.appendChild(cellInput("dataset", "IEA/USGS/WSA/GFED/OTHER"));
+          tr.appendChild(cellInput("sector", "Energy/Industry/..."));
+          tr.appendChild(cellInput("fuel", "coal/oil/..."));
+          tr.appendChild(cellInput("subtype", "LPG/..."));
+          tr.appendChild(cellInput("c1", "411"));
+          tr.appendChild(cellInput("c2", "4003040"));
+          tr.appendChild(cellInput("value", "1"));
+          tr.appendChild(cellInput("unit", "TJ / t fuel / ..."));
+          tr.appendChild(cellInput("ref_short", "Ref code"));
+          tr.appendChild(cellInput("ref_full", "Reference full"));
+          tr.appendChild(delTd);
+
+          elActivityBody.appendChild(tr);
+        }
+
+        updateActiveActivityChip();
+      }
+
+      function updateActiveActivityChip() {
+        const sel = state.activityRows.find(r => r.id === state.selectedActivityId);
+        if (!sel) {
+          elActiveActivityChip.style.display = "none";
+          elActiveActivityChip.textContent = "";
+          return;
+        }
+        const v = safeStr(sel.value) || "0";
+        const u = safeStr(sel.unit) || "";
+        const refS = safeStr(sel.ref_short);
+        const refF = safeStr(sel.ref_full);
+
+        elActiveActivityChip.style.display = "inline-flex";
+        elActiveActivityChip.textContent = `Using activity: ${v} ${u} · ${sel.dataset || "?"} / ${sel.sector || "?"} / ${sel.fuel || "?"} / ${sel.subtype || "?"} · C1:${sel.c1 || "?"} C2:${sel.c2 || "?"}${refS ? " · Ref:" + refS : ""}${refF ? " (" + refF + ")" : ""}`;
+      }
+
+      function addActivityRowFromCurrentFilters() {
+        syncFiltersFromUI();
+        const row = {
+          id: Date.now() + Math.random(),
+          dataset: state.dataset,
+          sector: state.sector,
+          fuel: state.fuel,
+          subtype: state.fuel_subtypes,
+          c1: state.c1,
+          c2: state.c2,
+          value: "1",
+          unit: "",
+          ref_short: "",
+          ref_full: ""
+        };
+        state.activityRows.push(row);
+        state.selectedActivityId = row.id;
+        renderActivityTable();
+      }
+
+      function addEmptyActivityRow() {
+        const row = {
+          id: Date.now() + Math.random(),
+          dataset: "",
+          sector: "",
+          fuel: "",
+          subtype: "",
+          c1: "",
+          c2: "",
+          value: "1",
+          unit: "",
+          ref_short: "",
+          ref_full: ""
+        };
+        state.activityRows.push(row);
+        state.selectedActivityId = row.id;
+        renderActivityTable();
+      }
+
+      // -----------------------
+      // Calculation items (no re-render on slider drag)
+      // -----------------------
+      function computeItemSubtotal(item) {
+        let sum = 0;
+        for (let i = 0; i < item.efRows.length; i++) {
+          const r = item.efRows[i];
+          const ef = numEF(r);
+          if (ef == null) continue;
+          const share = (item.allocations[i] || 0) / 100.0;
+          sum += (item.totalActivity || 0) * share * ef;
+        }
+        return sum;
+      }
+
+      function recomputeGrandTotal() {
+        let grand = 0;
+        for (const it of state.activityItems) {
+          grand += computeItemSubtotal(it);
+        }
+        elGrandTotal.textContent = `Total: ${grand.toFixed(2)}`;
+      }
+
+      function normalizeAllocations(item, changedIdx, newVal) {
+        const n = item.allocations.length;
+        if (n === 0) return;
+
+        let alloc = item.allocations.slice();
+        alloc[changedIdx] = Math.min(100, Math.max(0, newVal));
+
+        const sum = alloc.reduce((a, b) => a + b, 0);
+        if (n === 1) {
+          alloc[0] = 100;
+          item.allocations = alloc;
+          return;
+        }
+
+        if (sum === 100) {
+          item.allocations = alloc;
+          return;
+        }
+
+        const targetOthers = 100 - alloc[changedIdx];
+        const othersIdx = [];
+        for (let j = 0; j < n; j++) if (j !== changedIdx) othersIdx.push(j);
+
+        const othersSum = othersIdx.reduce((s, j) => s + alloc[j], 0);
+
+        if (othersSum <= 0) {
+          // distribute equally
+          const each = Math.floor(targetOthers / othersIdx.length);
+          let leftover = targetOthers - each * othersIdx.length;
+          for (const j of othersIdx) {
+            alloc[j] = each + (leftover > 0 ? 1 : 0);
+            if (leftover > 0) leftover--;
+          }
+        } else {
+          // proportional
+          for (const j of othersIdx) {
+            alloc[j] = Math.round((alloc[j] / othersSum) * targetOthers);
+          }
+          // fix rounding drift
+          const newSum = alloc.reduce((a, b) => a + b, 0);
+          const drift = 100 - newSum;
+          if (drift !== 0) {
+            for (const j of othersIdx) {
+              alloc[j] = Math.min(100, Math.max(0, alloc[j] + drift));
+              break;
+            }
+          }
+        }
+
+        // clamp
+        alloc = alloc.map(v => Math.min(100, Math.max(0, v)));
+        // final fix
+        const finalSum = alloc.reduce((a, b) => a + b, 0);
+        if (finalSum !== 100) alloc[changedIdx] = Math.min(100, Math.max(0, alloc[changedIdx] + (100 - finalSum)));
+
+        item.allocations = alloc;
+      }
+
+      function buildItemDOM(item) {
+        const root = document.createElement("div");
+        root.className = "activity-item";
+        root.dataset.id = item.id;
+
+        const header = document.createElement("div");
+        header.className = "activity-header";
+
+        const left = document.createElement("div");
+        left.innerHTML = `
+          <strong>${paramsDesc(item.params)}</strong>
+          <div class="tiny" style="margin-top:4px;">
+            EF file: ${safeStr(item.params.ef_file) || "?"}
+            · Activity: ${item.totalActivity} ${safeStr(item.activityUnit) || ""}
+            ${safeStr(item.ref_short) ? " · Ref:" + safeStr(item.ref_short) : ""}
+          </div>
+        `;
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "delete-item";
+        delBtn.textContent = "Remove";
+        delBtn.addEventListener("click", () => {
+          state.activityItems = state.activityItems.filter(x => x.id !== item.id);
+          uiByItemId.delete(item.id);
+          renderCalculationItemsFull();
+        });
+
+        header.appendChild(left);
+        header.appendChild(delBtn);
+        root.appendChild(header);
+
+        // Details block for second check
+        const info = document.createElement("div");
+        info.className = "calc-block";
+        info.innerHTML = `
+          <div class="kv">
+            <b>Dataset</b>: ${safeStr(item.params.dataset) || "?"}
+            · <b>Sector</b>: ${safeStr(item.params.sector) || "?"}
+            · <b>Fuel</b>: ${safeStr(item.params.fuel) || "?"}
+            · <b>Subtype</b>: ${safeStr(item.params.fuel_subtypes) || "?"}
+            · <b>C1</b>: ${safeStr(item.params.c1) || "?"}
+            · <b>C2</b>: ${safeStr(item.params.c2) || "?"}
+            <br/>
+            <b>Pollutant</b>: ${safeStr(item.params.pollutant) || "?"}
+            ${item.params.sub ? " · <b>Sub</b>: " + safeStr(item.params.sub) : ""}
+            <br/>
+            <b>Activity unit</b>: ${safeStr(item.activityUnit) || "(not set)"} · <b>Reference</b>: ${safeStr(item.ref_full) || "(not set)"}
+          </div>
+        `;
+        root.appendChild(info);
+
+        // Total activity input
+        const actDiv = document.createElement("div");
+        actDiv.className = "total-activity";
+        const actLabel = document.createElement("label");
+        actLabel.textContent = "Total activity";
+        const actInput = document.createElement("input");
+        actInput.type = "number";
+        actInput.step = "any";
+        actInput.value = String(item.totalActivity ?? 0);
+        actInput.addEventListener("input", () => {
+          item.totalActivity = Number(actInput.value) || 0;
+          updateItemUI(item.id);
+        });
+
+        const unitHint = document.createElement("div");
+        unitHint.className = "tiny";
+        unitHint.textContent = safeStr(item.activityUnit) ? `Activity unit: ${safeStr(item.activityUnit)}` : "Activity unit: (not set)";
+
+        actDiv.appendChild(actLabel);
+        actDiv.appendChild(actInput);
+        actDiv.appendChild(unitHint);
+        root.appendChild(actDiv);
+
+        // EF rows with activity share sliders
+        const rowRefs = [];
+
+        for (let i = 0; i < item.efRows.length; i++) {
+          const r = item.efRows[i];
+          const tech = safeStr(r.tech) || "(tech missing)";
+          const ef = fmtEF(r) || "";
+          const unit = safeStr(r.unit) || "";
+          const share = item.allocations[i] ?? 0;
+
+          const row = document.createElement("div");
+          row.className = "tech-row";
+
+          const name = document.createElement("span");
+          name.className = "tech-name";
+          name.textContent = tech;
+
+          const efSpan = document.createElement("span");
+          efSpan.className = "tech-ef";
+          efSpan.textContent = ef;
+
+          const unitSpan = document.createElement("span");
+          unitSpan.className = "tech-unit";
+          unitSpan.textContent = unit;
+
+          const sliderContainer = document.createElement("div");
+          sliderContainer.className = "slider-container";
+
+          const range = document.createElement("input");
+          range.type = "range";
+          range.min = "0";
+          range.max = "100";
+          range.step = "1";
+          range.value = String(share);
+
+          const pctInput = document.createElement("input");
+          pctInput.type = "number";
+          pctInput.className = "percent-input";
+          pctInput.min = "0";
+          pctInput.max = "100";
+          pctInput.step = "1";
+          pctInput.value = String(share);
+
+          const preview = document.createElement("span");
+          preview.className = "tech-preview";
+          preview.textContent = "0.00";
+
+          function applyChange(val) {
+            normalizeAllocations(item, i, val);
+            updateItemUI(item.id); // updates other sliders + totals without rebuilding
+          }
+
+          range.addEventListener("input", () => {
+            applyChange(parseInt(range.value, 10) || 0);
+          });
+
+          pctInput.addEventListener("input", () => {
+            const v = Math.min(100, Math.max(0, parseInt(pctInput.value, 10) || 0));
+            applyChange(v);
+          });
+
+          sliderContainer.appendChild(range);
+          sliderContainer.appendChild(pctInput);
+
+          row.appendChild(name);
+          row.appendChild(efSpan);
+          row.appendChild(unitSpan);
+          row.appendChild(sliderContainer);
+          row.appendChild(preview);
+
+          root.appendChild(row);
+
+          rowRefs.push({ range, pctInput, preview });
+        }
+
+        // Sum check + subtotal
+        const sumEl = document.createElement("div");
+        sumEl.className = "sum-check";
+        sumEl.textContent = "Allocation sum: 0%";
+
+        const subtotalEl = document.createElement("div");
+        subtotalEl.style.textAlign = "right";
+        subtotalEl.style.fontWeight = "650";
+        subtotalEl.style.marginTop = "8px";
+        subtotalEl.textContent = "Subtotal: 0.00";
+
+        root.appendChild(sumEl);
+        root.appendChild(subtotalEl);
+
+        uiByItemId.set(item.id, { root, rowRefs, subtotalEl, sumEl, actInput, headerLeft: left });
+        return root;
+      }
+
+      function updateItemUI(itemId) {
+        const item = state.activityItems.find(x => x.id === itemId);
+        const ui = uiByItemId.get(itemId);
+        if (!item || !ui) return;
+
+        // Update header small line
+        ui.headerLeft.innerHTML = `
+          <strong>${paramsDesc(item.params)}</strong>
+          <div class="tiny" style="margin-top:4px;">
+            EF file: ${safeStr(item.params.ef_file) || "?"}
+            · Activity: ${item.totalActivity} ${safeStr(item.activityUnit) || ""}
+            ${safeStr(item.ref_short) ? " · Ref:" + safeStr(item.ref_short) : ""}
+          </div>
+        `;
+
+        // Update slider values + previews
+        let sumAlloc = 0;
+        for (let i = 0; i < ui.rowRefs.length; i++) {
+          const rr = ui.rowRefs[i];
+          const share = item.allocations[i] ?? 0;
+          sumAlloc += share;
+
+          rr.range.value = String(share);
+          rr.pctInput.value = String(share);
+
+          const ef = numEF(item.efRows[i]);
+          const emission = (ef == null) ? 0 : (item.totalActivity || 0) * (share / 100.0) * ef;
+          rr.preview.textContent = emission.toFixed(2);
+        }
+
+        ui.sumEl.className = (sumAlloc === 100) ? "sum-check ok" : "sum-check";
+        ui.sumEl.textContent = `Activity share sum: ${sumAlloc}% ${sumAlloc === 100 ? "ok" : "(should be 100%)"}`;
+
+        const subtotal = computeItemSubtotal(item);
+        ui.subtotalEl.textContent = `Subtotal: ${subtotal.toFixed(2)}`;
+
+        recomputeGrandTotal();
+      }
+
+      function renderCalculationItemsFull() {
+        elCalcContainer.innerHTML = "";
+        uiByItemId.clear();
+
+        if (!state.activityItems.length) {
+          elCalcContainer.innerHTML = `<div class="tiny" style="padding:12px;">No calculation items. Select EF rows and click “Add to calculation”.</div>`;
+          elGrandTotal.textContent = "Total: 0";
+          return;
+        }
+
+        for (const it of state.activityItems) {
+          const dom = buildItemDOM(it);
+          elCalcContainer.appendChild(dom);
+          updateItemUI(it.id);
+        }
+
+        recomputeGrandTotal();
+      }
+
+      // -----------------------
+      // Add to calculation
+      // -----------------------
+      function getSelectedActivityRow() {
+        return state.activityRows.find(r => r.id === state.selectedActivityId) || null;
+      }
+
+      function addToCalculation() {
+        const efRows = (state.selectedEFRows && state.selectedEFRows.length) ? state.selectedEFRows : state.currentEFRows;
+        if (!efRows || efRows.length === 0) {
+          alert("No emission factors available for current filter path.");
+          return;
+        }
+
+        // Activity from selected row (if any)
+        const a = getSelectedActivityRow();
+        const totalActivity = a ? (Number(a.value) || 0) : 0;
+        const activityUnit = a ? safeStr(a.unit) : "";
+        const ref_short = a ? safeStr(a.ref_short) : "";
+        const ref_full = a ? safeStr(a.ref_full) : "";
+
+        // If no activity provided, default to 1 (so UI not empty)
+        const finalActivity = (a ? totalActivity : 1);
+
+        const item = {
+          id: Date.now() + Math.random(),
+          params: currentParams(),
+          efRows: efRows.map(r => ({ ...r })),
+          totalActivity: finalActivity,
+          activityUnit: activityUnit,
+          ref_short: ref_short,
+          ref_full: ref_full,
+          allocations: Array(efRows.length).fill(0).map((_, idx) => {
+            // Auto activity share: equal distribution when >=2
+            const base = Math.floor(100 / efRows.length);
+            const extra = (idx < (100 % efRows.length)) ? 1 : 0;
+            return base + extra;
+          })
+        };
+
+        // enforce sum = 100
+        const s = item.allocations.reduce((x, y) => x + y, 0);
+        if (s !== 100 && item.allocations.length) item.allocations[0] += (100 - s);
+
+        state.activityItems.push(item);
+        renderCalculationItemsFull();
+      }
+
+      // -----------------------
+      // Bindings
+      // -----------------------
+      async function refreshAll() {
+        await loadMeta();
+        await loadHierarchy();
+        await loadSubPollutantsIfNeeded();
+        await loadScenario();
+        renderActivityTable();
+        renderCalculationItemsFull();
+      }
+
+      function bindFilterEvents() {
+        const onChange = async () => {
+          state.selectedEFKeys.clear();
+          state.selectedEFRows = [];
+          renderSelectedEfCard();
+
+          await loadHierarchy();
+          await loadScenario();
+        };
+
+        elDataset.addEventListener("change", onChange);
+        elSector.addEventListener("change", onChange);
+        elFuel.addEventListener("change", onChange);
+        elFuelSubtype.addEventListener("change", onChange);
+        elC1.addEventListener("change", onChange);
+        elC2.addEventListener("change", onChange);
+      }
+
+      function bindPollutantEvents() {
+        elPollGroup.addEventListener("click", async (e) => {
+          const btn = e.target.closest("button[data-pol]");
+          if (!btn) return;
+
+          const pol = btn.getAttribute("data-pol");
+          state.pollutant = pol;
+
+          Array.from(elPollGroup.querySelectorAll("button")).forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+
+          state.selectedEFKeys.clear();
+          state.selectedEFRows = [];
+          renderSelectedEfCard();
+
+          await loadSubPollutantsIfNeeded();
+          await loadScenario();
+        });
+      }
+
+      function bindButtons() {
+        elAddToCalc.addEventListener("click", addToCalculation);
+
+        elBtnClearSelected.addEventListener("click", () => {
+          state.selectedEFKeys.clear();
+          state.selectedEFRows = [];
+          renderSelectedEfCard();
+          // refresh table highlight
+          renderEFRows(state.currentEFRows);
+        });
+
+        elBtnUseCurrentFilters.addEventListener("click", () => {
+          addActivityRowFromCurrentFilters();
+        });
+
+        elBtnAddActivityRow.addEventListener("click", () => {
+          addEmptyActivityRow();
+        });
+
+        elReload.addEventListener("click", async () => {
+          try {
+            if (elHealth) elHealth.textContent = "Reloading...";
+            await refreshAll();
+            if (elHealth) elHealth.textContent = "Connected · Data loaded";
+          } catch (e) {
+            console.error(e);
+            if (elHealth) elHealth.textContent = "Error";
+            alert(e.message);
+          }
+        });
+      }
+
+      // -----------------------
+      // Boot
+      // -----------------------
+      async function boot() {
+        bindFilterEvents();
+        bindPollutantEvents();
+        bindButtons();
+        await refreshAll();
+      }
+
+      boot().catch(e => {
+        console.error(e);
+        if (elHealth) elHealth.textContent = "Error";
+        alert("Boot failed: " + e.message);
+      });
+    })();
+  </script>
+</body>
+</html>
